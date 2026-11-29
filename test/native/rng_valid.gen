@@ -6,3 +6,8 @@ for (var i = 0; i < 100; i = i + 1) {
     }
 }
 print("Finished"); # expect: Finished
+
+# A bound that fits i64 but is stored as a big integer is accepted by value.
+var wide_five = 10000000000000000000 - 9999999999999999995;
+var wide_value = rng(wide_five, wide_five + 10);
+print(wide_value >= 5 and wide_value < 15); # expect: true
