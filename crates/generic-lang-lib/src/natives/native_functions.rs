@@ -306,31 +306,38 @@ pub(super) fn print_native(vm: &mut VM, args: &[Value]) -> VmResult<Value> {
 
 /// Return a random integer between the two arguments.
 /// Lower value is inclusive, upper value is exclusive.
+///
+/// Raises a `ValueError` if the bounds do not fit in a 64-bit integer or if
+/// the lower bound is not less than the upper bound.
 pub(super) fn rng_native(vm: &mut VM, args: &[Value]) -> VmResult<Value> {
-    match (&args[0], &args[1]) {
-        (Value::Number(Number::Integer(min)), Value::Number(Number::Integer(max))) => {
-            match (min, max) {
-                (GenericInt::Small(min), GenericInt::Small(max)) => {
-                    Ok(Value::Number(rand::rng().random_range(*min..*max).into()))
-                }
-                _ => Err(vm.throw(ValueError, &format!(
-                    "'rng' expected small integers (i64) as arguments, got: `{}` and `{}` instead.",
-                    min.to_string(&vm.heap),
-                    max.to_string(&vm.heap)
-                )).unwrap_err()),
-            }
-        }
-        (other_1, other_2) => Err(vm
+    let (Value::Number(Number::Integer(min)), Value::Number(Number::Integer(max))) =
+        (&args[0], &args[1])
+    else {
+        return Err(vm
             .throw(
                 TypeError,
                 &format!(
                     "'rng' expected two integers as arguments, got: `{}` and `{}` instead.",
-                    other_1.to_string(&vm.heap),
-                    other_2.to_string(&vm.heap)
+                    args[0].to_string(&vm.heap),
+                    args[1].to_string(&vm.heap)
                 ),
             )
-            .unwrap_err()),
+            .unwrap_err());
+    };
+    let (Ok(min), Ok(max)) = (min.try_to_i64(&vm.heap), max.try_to_i64(&vm.heap)) else {
+        return Err(vm
+            .throw(ValueError, "'rng' bounds must fit in a 64-bit integer")
+            .unwrap_err());
+    };
+    if min >= max {
+        return Err(vm
+            .throw(
+                ValueError,
+                "'rng' requires the low bound to be less than the high bound",
+            )
+            .unwrap_err());
     }
+    Ok(Value::Number(rand::rng().random_range(min..max).into()))
 }
 
 /// Get an attribute from a value by name.

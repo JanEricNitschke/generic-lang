@@ -1,1 +1,33 @@
-rng("string", 1.3); # expect runtime error: TypeError: 'rng' expected two integers as arguments, got: `string` and `1.3` instead.
+# Non-integer arguments raise a TypeError.
+try {
+    rng("string", 1.3);
+} catch TypeError as e {
+    print(e.message()); # expect: 'rng' expected two integers as arguments, got: `string` and `1.3` instead.
+}
+
+# Bounds outside the 64-bit range raise instead of being truncated.
+try {
+    rng(1000000000000000000000000000000, 1000000000000000000000000000010);
+} catch ValueError as e {
+    print(e.message()); # expect: 'rng' bounds must fit in a 64-bit integer
+}
+
+# Arity is checked by the VM before the native body runs.
+try {
+    rng(1);
+} catch TypeError as e {
+    print(e.message()); # expect: Native function 'rng' expected 2 arguments, got 1.
+}
+
+# The bounds must describe a non-empty range: `rng(a, a)` and `rng(b, a)` both
+# raise a ValueError.
+try {
+    rng(0, 0);
+} catch ValueError as e {
+    print(e.message()); # expect: 'rng' requires the low bound to be less than the high bound
+}
+try {
+    rng(10, 5);
+} catch ValueError as e {
+    print(e.message()); # expect: 'rng' requires the low bound to be less than the high bound
+}
