@@ -181,6 +181,7 @@ impl PartialEq for Module {
 
 /// Uncaptured (open) upvalues point to the stack index of the value,
 /// while captured upvalues point to the value in the heap.
+#[allow(variant_size_differences)]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Upvalue {
     Open(usize),
