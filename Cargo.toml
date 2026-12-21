@@ -143,7 +143,7 @@ toml         = { version = "1", default-features = false, features = ["parse", "
 tinyvec      = { version = "1.10.0", features = ["alloc"] }
 unicode-normalization = "0.1.25"
 unicode-segmentation  = "1.13.2"
-walkdir      = "2.5.0"
+walkdir      = "3.0.0"
 
 [profile.release]
 lto           = true
